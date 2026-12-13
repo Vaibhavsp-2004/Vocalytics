@@ -1,0 +1,139 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account profile and coaching preferences.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 256 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "targetRole": { "type": "string", "maxLength": 120 },
+        "experienceLevel": { "type": "string", "enum": ["Student", "Early Career", "Mid-Level", "Senior", "Executive"] },
+        "targetWpmMin": { "type": "number" },
+        "targetWpmMax": { "type": "number" },
+        "enableWebcamAnalysis": { "type": "boolean" },
+        "saveTranscriptsOnly": { "type": "boolean" },
+        "theme": { "type": "string", "enum": ["light", "dark"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "targetRole", "experienceLevel", "targetWpmMin", "targetWpmMax", "enableWebcamAnalysis", "saveTranscriptsOnly", "theme", "createdAt", "updatedAt"]
+    },
+    "ResumeProfile": {
+      "title": "ResumeProfile",
+      "description": "Parsed structured candidate profile extracted from an uploaded PDF or DOCX resume.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fileName": { "type": "string", "maxLength": 200 },
+        "candidateName": { "type": "string", "maxLength": 120 },
+        "targetRole": { "type": "string", "maxLength": 120 },
+        "summary": { "type": "string", "maxLength": 2000 },
+        "skills": { "type": "array" },
+        "projects": { "type": "array" },
+        "experience": { "type": "array" },
+        "education": { "type": "array" },
+        "rawTextExcerpt": { "type": "string", "maxLength": 8000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "fileName", "candidateName", "targetRole", "summary", "skills", "projects", "experience", "education", "rawTextExcerpt", "createdAt"]
+    },
+    "CoachingSession": {
+      "title": "CoachingSession",
+      "description": "Recorded speaking coach, interview, FAQ, or exercise session with real acoustic, transcript, and vision metrics.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sessionType": { "type": "string", "enum": ["speaking_coach", "interview", "faq_practice", "exercise"] },
+        "scenario": { "type": "string", "maxLength": 160 },
+        "category": { "type": "string", "maxLength": 80 },
+        "promptText": { "type": "string", "maxLength": 2000 },
+        "durationSec": { "type": "number" },
+        "wordCount": { "type": "number" },
+        "avgWpm": { "type": "number" },
+        "fillerCount": { "type": "number" },
+        "fillersPerMinute": { "type": "number" },
+        "avgPauseSec": { "type": "number" },
+        "pitchMeanHz": { "type": "number" },
+        "pitchVariationScore": { "type": "number" },
+        "vocalEnergyScore": { "type": "number" },
+        "monotonyIndex": { "type": "number" },
+        "risingEndingsPct": { "type": "number" },
+        "fallingEndingsPct": { "type": "number" },
+        "eyeContactPct": { "type": "number" },
+        "faceVisibilityPct": { "type": "number" },
+        "gazeAwayCount": { "type": "number" },
+        "expressionVariationScore": { "type": "number" },
+        "webcamEnabled": { "type": "boolean" },
+        "overallScore": { "type": "number" },
+        "speechClarityScore": { "type": "number" },
+        "answerStructureScore": { "type": "number" },
+        "transcript": { "type": "string", "maxLength": 20000 },
+        "fillerBreakdown": { "type": "object" },
+        "pacingTimeline": { "type": "array" },
+        "timestampedFeedback": { "type": "array" },
+        "report": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "sessionType", "scenario", "category", "promptText", "durationSec", "wordCount", "avgWpm", "fillerCount", "fillersPerMinute", "avgPauseSec", "pitchMeanHz", "pitchVariationScore", "vocalEnergyScore", "monotonyIndex", "risingEndingsPct", "fallingEndingsPct", "eyeContactPct", "faceVisibilityPct", "gazeAwayCount", "expressionVariationScore", "webcamEnabled", "overallScore", "speechClarityScore", "answerStructureScore", "transcript", "fillerBreakdown", "pacingTimeline", "timestampedFeedback", "report", "createdAt"]
+    },
+    "ImprovementPlan": {
+      "title": "ImprovementPlan",
+      "description": "Personalized 3-pillar communication improvement plan with measurable weekly exercises.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "focusAreas": { "type": "array" },
+        "weeklyGoalSummary": { "type": "string", "maxLength": 500 },
+        "exercises": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "focusAreas", "weeklyGoalSummary", "exercises", "createdAt", "updatedAt"]
+    },
+    "ExerciseCompletion": {
+      "title": "ExerciseCompletion",
+      "description": "Completed practice exercise record with measured performance outcome.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "exerciseId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "exerciseTitle": { "type": "string", "maxLength": 200 },
+        "focusMetric": { "type": "string", "maxLength": 80 },
+        "measuredValue": { "type": "number" },
+        "targetValue": { "type": "number" },
+        "passed": { "type": "boolean" },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "exerciseId", "exerciseTitle", "focusMetric", "measuredValue", "targetValue", "passed", "notes", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile and preferences strictly scoped to owner userId."
+    },
+    "/users/{userId}/resumes/{resumeId}": {
+      "schema": { "$ref": "#/entities/ResumeProfile" },
+      "description": "Uploaded resume extractions belonging to the owning user."
+    },
+    "/users/{userId}/sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/CoachingSession" },
+      "description": "Recorded speaking coach and interview evaluation sessions belonging to the owning user."
+    },
+    "/users/{userId}/improvementPlans/{planId}": {
+      "schema": { "$ref": "#/entities/ImprovementPlan" },
+      "description": "Personalized improvement plan documents belonging to the owning user."
+    },
+    "/users/{userId}/exerciseLogs/{logId}": {
+      "schema": { "$ref": "#/entities/ExerciseCompletion" },
+      "description": "Completed improvement exercise logs belonging to the owning user."
+    }
+  }
+}

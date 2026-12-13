@@ -1,0 +1,6 @@
+{
+  "name": "Vocalytics",
+  "description": "AI-powered English communication and interview coaching platform with real-time speech, acoustic, and facial presence analytics.",
+  "requestFramePermissions": ["microphone", "camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

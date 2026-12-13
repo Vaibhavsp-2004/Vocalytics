@@ -1,0 +1,246 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net: Default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+        'uid', 'email', 'displayName', 'targetRole', 'experienceLevel',
+        'targetWpmMin', 'targetWpmMax', 'enableWebcamAnalysis',
+        'saveTranscriptsOnly', 'theme', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'uid', 'email', 'displayName', 'targetRole', 'experienceLevel',
+        'targetWpmMin', 'targetWpmMax', 'enableWebcamAnalysis',
+        'saveTranscriptsOnly', 'theme', 'createdAt', 'updatedAt'
+      ])
+      && data.uid == userId
+      && isValidId(data.uid)
+      && data.email is string && data.email.size() <= 256
+      && data.displayName is string && data.displayName.size() <= 120
+      && data.targetRole is string && data.targetRole.size() <= 120
+      && data.experienceLevel in ['Student', 'Early Career', 'Mid-Level', 'Senior', 'Executive']
+      && data.targetWpmMin is number && data.targetWpmMin >= 60 && data.targetWpmMin <= 200
+      && data.targetWpmMax is number && data.targetWpmMax >= data.targetWpmMin && data.targetWpmMax <= 240
+      && data.enableWebcamAnalysis is bool
+      && data.saveTranscriptsOnly is bool
+      && data.theme in ['light', 'dark']
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidResumeProfile(data, userId, resumeId) {
+      return data.keys().hasAll([
+        'id', 'userId', 'fileName', 'candidateName', 'targetRole',
+        'summary', 'skills', 'projects', 'experience', 'education',
+        'rawTextExcerpt', 'createdAt'
+      ])
+      && data.keys().hasOnly([
+        'id', 'userId', 'fileName', 'candidateName', 'targetRole',
+        'summary', 'skills', 'projects', 'experience', 'education',
+        'rawTextExcerpt', 'createdAt'
+      ])
+      && data.id == resumeId
+      && data.userId == userId
+      && isValidId(data.id)
+      && data.fileName is string && data.fileName.size() <= 200
+      && data.candidateName is string && data.candidateName.size() <= 120
+      && data.targetRole is string && data.targetRole.size() <= 120
+      && data.summary is string && data.summary.size() <= 2000
+      && data.skills is list && data.skills.size() <= 40
+      && (data.skills.size() == 0 || data.skills[0] is string)
+      && data.projects is list && data.projects.size() <= 15
+      && data.experience is list && data.experience.size() <= 15
+      && data.education is list && data.education.size() <= 10
+      && data.rawTextExcerpt is string && data.rawTextExcerpt.size() <= 8000
+      && data.createdAt is timestamp;
+    }
+
+    function isValidCoachingSession(data, userId, sessionId) {
+      return data.keys().hasAll([
+        'id', 'userId', 'sessionType', 'scenario', 'category', 'promptText',
+        'durationSec', 'wordCount', 'avgWpm', 'fillerCount', 'fillersPerMinute',
+        'avgPauseSec', 'pitchMeanHz', 'pitchVariationScore', 'vocalEnergyScore',
+        'monotonyIndex', 'risingEndingsPct', 'fallingEndingsPct', 'eyeContactPct',
+        'faceVisibilityPct', 'gazeAwayCount', 'expressionVariationScore',
+        'webcamEnabled', 'overallScore', 'speechClarityScore',
+        'answerStructureScore', 'transcript', 'fillerBreakdown',
+        'pacingTimeline', 'timestampedFeedback', 'report', 'createdAt'
+      ])
+      && data.keys().hasOnly([
+        'id', 'userId', 'sessionType', 'scenario', 'category', 'promptText',
+        'durationSec', 'wordCount', 'avgWpm', 'fillerCount', 'fillersPerMinute',
+        'avgPauseSec', 'pitchMeanHz', 'pitchVariationScore', 'vocalEnergyScore',
+        'monotonyIndex', 'risingEndingsPct', 'fallingEndingsPct', 'eyeContactPct',
+        'faceVisibilityPct', 'gazeAwayCount', 'expressionVariationScore',
+        'webcamEnabled', 'overallScore', 'speechClarityScore',
+        'answerStructureScore', 'transcript', 'fillerBreakdown',
+        'pacingTimeline', 'timestampedFeedback', 'report', 'createdAt'
+      ])
+      && data.id == sessionId
+      && data.userId == userId
+      && isValidId(data.id)
+      && data.sessionType in ['speaking_coach', 'interview', 'faq_practice', 'exercise']
+      && data.scenario is string && data.scenario.size() <= 160
+      && data.category is string && data.category.size() <= 80
+      && data.promptText is string && data.promptText.size() <= 2000
+      && data.durationSec is number && data.durationSec >= 0 && data.durationSec <= 7200
+      && data.wordCount is number && data.wordCount >= 0 && data.wordCount <= 20000
+      && data.avgWpm is number && data.avgWpm >= 0 && data.avgWpm <= 400
+      && data.fillerCount is number && data.fillerCount >= 0 && data.fillerCount <= 2000
+      && data.fillersPerMinute is number && data.fillersPerMinute >= 0 && data.fillersPerMinute <= 200
+      && data.avgPauseSec is number && data.avgPauseSec >= 0 && data.avgPauseSec <= 60
+      && data.pitchMeanHz is number && data.pitchMeanHz >= 0 && data.pitchMeanHz <= 1000
+      && data.pitchVariationScore is number && data.pitchVariationScore >= 0 && data.pitchVariationScore <= 100
+      && data.vocalEnergyScore is number && data.vocalEnergyScore >= 0 && data.vocalEnergyScore <= 100
+      && data.monotonyIndex is number && data.monotonyIndex >= 0 && data.monotonyIndex <= 100
+      && data.risingEndingsPct is number && data.risingEndingsPct >= 0 && data.risingEndingsPct <= 100
+      && data.fallingEndingsPct is number && data.fallingEndingsPct >= 0 && data.fallingEndingsPct <= 100
+      && data.eyeContactPct is number && data.eyeContactPct >= 0 && data.eyeContactPct <= 100
+      && data.faceVisibilityPct is number && data.faceVisibilityPct >= 0 && data.faceVisibilityPct <= 100
+      && data.gazeAwayCount is number && data.gazeAwayCount >= 0 && data.gazeAwayCount <= 1000
+      && data.expressionVariationScore is number && data.expressionVariationScore >= 0 && data.expressionVariationScore <= 100
+      && data.webcamEnabled is bool
+      && data.overallScore is number && data.overallScore >= 0 && data.overallScore <= 100
+      && data.speechClarityScore is number && data.speechClarityScore >= 0 && data.speechClarityScore <= 100
+      && data.answerStructureScore is number && data.answerStructureScore >= 0 && data.answerStructureScore <= 100
+      && data.transcript is string && data.transcript.size() <= 20000
+      && data.fillerBreakdown is map && data.fillerBreakdown.keys().size() <= 30
+      && data.pacingTimeline is list && data.pacingTimeline.size() <= 120
+      && data.timestampedFeedback is list && data.timestampedFeedback.size() <= 40
+      && data.report is map && data.report.keys().size() <= 15
+      && data.createdAt is timestamp;
+    }
+
+    function isValidImprovementPlan(data, userId, planId) {
+      return data.keys().hasAll([
+        'id', 'userId', 'focusAreas', 'weeklyGoalSummary', 'exercises', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'id', 'userId', 'focusAreas', 'weeklyGoalSummary', 'exercises', 'createdAt', 'updatedAt'
+      ])
+      && data.id == planId
+      && data.userId == userId
+      && isValidId(data.id)
+      && data.focusAreas is list && data.focusAreas.size() <= 3
+      && data.weeklyGoalSummary is string && data.weeklyGoalSummary.size() <= 500
+      && data.exercises is list && data.exercises.size() <= 12
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidExerciseCompletion(data, userId, logId) {
+      return data.keys().hasAll([
+        'id', 'userId', 'exerciseId', 'exerciseTitle', 'focusMetric',
+        'measuredValue', 'targetValue', 'passed', 'notes', 'createdAt'
+      ])
+      && data.keys().hasOnly([
+        'id', 'userId', 'exerciseId', 'exerciseTitle', 'focusMetric',
+        'measuredValue', 'targetValue', 'passed', 'notes', 'createdAt'
+      ])
+      && data.id == logId
+      && data.userId == userId
+      && isValidId(data.id)
+      && isValidId(data.exerciseId)
+      && data.exerciseTitle is string && data.exerciseTitle.size() <= 200
+      && data.focusMetric is string && data.focusMetric.size() <= 80
+      && data.measuredValue is number
+      && data.targetValue is number
+      && data.passed is bool
+      && data.notes is string && data.notes.size() <= 1000
+      && data.createdAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId) && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId) && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'email', 'displayName', 'targetRole', 'experienceLevel',
+          'targetWpmMin', 'targetWpmMax', 'enableWebcamAnalysis',
+          'saveTranscriptsOnly', 'theme', 'updatedAt'
+        ]);
+      allow delete: if isValidId(userId) && isOwner(userId);
+
+      match /resumes/{resumeId} {
+        allow get: if isValidId(userId) && isValidId(resumeId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.userId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(resumeId) && isOwner(userId)
+          && isValidResumeProfile(incoming(), userId, resumeId)
+          && incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(resumeId) && isOwner(userId);
+      }
+
+      match /sessions/{sessionId} {
+        allow get: if isValidId(userId) && isValidId(sessionId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.userId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(sessionId) && isOwner(userId)
+          && isValidCoachingSession(incoming(), userId, sessionId)
+          && incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(sessionId) && isOwner(userId);
+      }
+
+      match /improvementPlans/{planId} {
+        allow get: if isValidId(userId) && isValidId(planId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.userId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(planId) && isOwner(userId)
+          && isValidImprovementPlan(incoming(), userId, planId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(planId) && isOwner(userId)
+          && isValidImprovementPlan(incoming(), userId, planId)
+          && incoming().id == existing().id
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'focusAreas', 'weeklyGoalSummary', 'exercises', 'updatedAt'
+          ]);
+        allow delete: if isValidId(userId) && isValidId(planId) && isOwner(userId);
+      }
+
+      match /exerciseLogs/{logId} {
+        allow get: if isValidId(userId) && isValidId(logId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.userId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(logId) && isOwner(userId)
+          && isValidExerciseCompletion(incoming(), userId, logId)
+          && incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(logId) && isOwner(userId);
+      }
+    }
+  }
+}
